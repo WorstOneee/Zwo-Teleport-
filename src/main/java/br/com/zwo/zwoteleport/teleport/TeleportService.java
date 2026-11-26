@@ -138,15 +138,15 @@ public final class TeleportService {
         active.put(id, pending);
 
         Settings.Warmup warmup = config.warmup();
-        boolean needsWarmup = plan.warmup()
-            && warmup.enabled()
-            && warmup.seconds() > 0
-            && !BypassRules.warmup(player::hasPermission, warmup.allowBypassPermission());
-        if (needsWarmup) {
-            pending.secondsLeft = warmup.seconds();
-            notify(player, plan, "teleport.warmup", "seconds", String.valueOf(warmup.seconds()));
+        int warmupSeconds = plan.warmup() && warmup.enabled()
+            && !BypassRules.warmup(player::hasPermission, warmup.allowBypassPermission())
+            ? BypassRules.warmupSeconds(player::hasPermission, warmup.seconds(), warmup.byPermission())
+            : 0;
+        if (warmupSeconds > 0) {
+            pending.secondsLeft = warmupSeconds;
+            notify(player, plan, "teleport.warmup", "seconds", String.valueOf(warmupSeconds));
             if (warmup.actionbarCountdown()) {
-                notify(player, plan, "teleport.warmup-countdown", "seconds", String.valueOf(warmup.seconds()));
+                notify(player, plan, "teleport.warmup-countdown", "seconds", String.valueOf(warmupSeconds));
             }
             pending.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(pending), 20L, 20L);
         } else {

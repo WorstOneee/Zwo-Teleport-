@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0 - 2026-11-25
+
+### Added
+
+- `teleport.warmup.by-permission`: a shorter warmup per permission (`permission: seconds`). The
+  lowest matching value wins and it is never longer than `teleport.warmup.seconds`. Move, damage
+  and combat cancellation, the cooldown and the bypass permissions are unchanged. Defaults to `{}`,
+  so existing 3.0.0 configurations keep their behaviour without editing the file.
+
 ## 3.0.0 - 2026-10-28
 
 Full rewrite on top of 2.0.4, keeping commands, aliases, permissions, messages and

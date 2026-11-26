@@ -23,6 +23,10 @@ teleport:
     max-vertical-distance: 1.5
     # Mostra a contagem regressiva na actionbar.
     actionbar-countdown: true
+    # Warmup menor por permissão ("permissão: segundos"). Vale o menor tempo entre "seconds" e as
+    # permissões que o jogador tem; nunca aumenta a espera. Movimento, dano, combate e cooldown
+    # continuam valendo, e quem tem bypass continua sem esperar. Ex.: serpens.vip.warmup: 2
+    by-permission: {}
   cooldown:
     # Intervalo mínimo entre teleportes do mesmo jogador, em segundos.
     # Warps, /spawn e atalhos: verificado ao usar o comando e registrado somente quando o

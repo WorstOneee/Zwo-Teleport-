@@ -36,6 +36,21 @@ public final class BypassRules {
             && (who.has(Permissions.ADMIN) || who.has(Permissions.WARP_ADMIN) || who.has(Permissions.BYPASS_WARMUP));
     }
 
+    /**
+     * Segundos de warmup para quem não tem bypass: o menor valor entre {@code seconds} e as entradas de
+     * {@code by-permission} que o jogador tem. Uma entrada nunca aumenta a espera, e só reduz o tempo:
+     * movimento, dano, combate e cooldown continuam valendo.
+     */
+    public static int warmupSeconds(PermissionView who, int seconds, java.util.Map<String, Integer> byPermission) {
+        int result = seconds;
+        for (java.util.Map.Entry<String, Integer> entry : byPermission.entrySet()) {
+            if (entry.getValue() < result && who.has(entry.getKey())) {
+                result = entry.getValue();
+            }
+        }
+        return result;
+    }
+
     /** Tag e bloqueio de combate do próprio ZwoTeleport. */
     public static boolean combat(PermissionView who) {
         return who.has(Permissions.ADMIN)

@@ -38,8 +38,13 @@ public record Settings(
         boolean cancelOnDamage,
         boolean allowBypassPermission,
         MovementTolerance movement,
-        boolean actionbarCountdown
+        boolean actionbarCountdown,
+        Map<String, Integer> byPermission
     ) {
+
+        public Warmup {
+            byPermission = Map.copyOf(byPermission);
+        }
     }
 
     public record Cooldown(int seconds, boolean allowBypassPermission) {
