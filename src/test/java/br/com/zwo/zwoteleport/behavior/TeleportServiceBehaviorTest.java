@@ -338,4 +338,82 @@ public class TeleportServiceBehaviorTest {
         player.dead = true;
         assertEquals(Reason.PLAYER_DEAD, result(f.teleports.start(player.handle, f.adminPlan(f.at(1, 64, 1)))).reason());
     }
+    // ------------------------------------------------------------ warmup por permissão (3.1.0)
+
+    private static final String VIP_WARMUP = "teleport.warmup.by-permission: {serpens.vip.warmup: 2, serpens.outro: 5}";
+
+    @Test
+    public void permissionWarmupIsShorterButStillCancelledByMoveDamageAndCombat() {
+        Fixture f = new Fixture(VIP_WARMUP);
+        FakePlayer vip = f.join("Vip");
+        vip.permissions.add("serpens.vip.warmup");
+        CompletableFuture<TeleportResult> future = f.teleports.start(vip.handle, f.warpPlan(f.at(100, 70, 100)));
+        assertTrue(vip.received("Aguarde 2s"));
+        f.seconds(1);
+        assertFalse(future.isDone());
+        f.seconds(1);
+        assertEquals(Status.COMPLETED, result(future).status());
+
+        FakePlayer moving = f.join("Vip2");
+        moving.permissions.add("serpens.vip.warmup");
+        CompletableFuture<TeleportResult> moved = f.teleports.start(moving.handle, f.warpPlan(f.at(1, 64, 1)));
+        f.teleports.handleMove(moving.handle, moving.location.clone().add(1.0, 0, 0));
+        assertEquals(Reason.MOVED, result(moved).reason());
+
+        FakePlayer hurt = f.join("Vip3");
+        hurt.permissions.add("serpens.vip.warmup");
+        CompletableFuture<TeleportResult> damaged = f.teleports.start(hurt.handle, f.warpPlan(f.at(1, 64, 1)));
+        f.teleports.handleDamage(hurt.handle);
+        assertEquals(Reason.DAMAGED, result(damaged).reason());
+
+        FakePlayer fighter = f.join("Vip4");
+        FakePlayer attacker = f.join("Bruno");
+        fighter.permissions.add("serpens.vip.warmup");
+        CompletableFuture<TeleportResult> fight = f.teleports.start(fighter.handle, f.warpPlan(f.at(1, 64, 1)));
+        f.teleports.handleCombat(fighter.handle, attacker.handle);
+        assertEquals(Reason.COMBAT, result(fight).reason());
+        assertEquals("combate continua bloqueando", Reason.COMBAT_TAGGED,
+            result(f.teleports.start(fighter.handle, f.warpPlan(f.at(1, 64, 1)))).reason());
+    }
+
+    @Test
+    public void permissionWarmupKeepsTheCooldownAndUsesTheLowestMatch() {
+        Fixture f = new Fixture(VIP_WARMUP);
+        FakePlayer vip = f.join("Vip");
+        vip.permissions.add("serpens.vip.warmup");
+        vip.permissions.add("serpens.outro");
+        CompletableFuture<TeleportResult> first = f.teleports.start(vip.handle, f.warpPlan(f.at(5, 64, 5)));
+        assertTrue(vip.received("Aguarde 2s"));
+        f.seconds(2);
+        assertEquals(Status.COMPLETED, result(first).status());
+        TeleportResult second = result(f.teleports.start(vip.handle, f.warpPlan(f.at(9, 64, 9))));
+        assertEquals(Reason.COOLDOWN, second.reason());
+    }
+
+    @Test
+    public void playersWithoutTheNodeWaitTheGlobalTimeAndEntriesNeverLengthenIt() {
+        Fixture f = new Fixture("teleport.warmup.by-permission: {serpens.lento: 30}");
+        FakePlayer slow = f.join("Ana");
+        slow.permissions.add("serpens.lento");
+        CompletableFuture<TeleportResult> future = f.teleports.start(slow.handle, f.warpPlan(f.at(5, 64, 5)));
+        assertTrue(slow.received("Aguarde 10s"));
+        f.seconds(10);
+        assertEquals(Status.COMPLETED, result(future).status());
+    }
+
+    @Test
+    public void permissionWarmupAppliesToTpaWithoutRunningAnotherRequest() {
+        Fixture f = new Fixture(VIP_WARMUP);
+        FakePlayer mover = f.join("Ana");
+        FakePlayer anchor = f.join("Bruno");
+        mover.permissions.add("serpens.vip.warmup");
+        anchor.moveTo(50, 64, 50);
+        TeleportPlan plan = new TeleportPlan(TeleportCause.TPA,
+            Destination.ofPlayer(anchor.uuid, anchor.name, Set.of()), anchor.uuid, anchor.name,
+            true, true, false, SafetyMode.NONE, true, "teleport.success", new String[0], true);
+        CompletableFuture<TeleportResult> future = f.teleports.start(mover.handle, plan);
+        f.seconds(2);
+        assertEquals(Status.COMPLETED, result(future).status());
+        assertEquals(1, mover.teleports.size());
+    }
 }

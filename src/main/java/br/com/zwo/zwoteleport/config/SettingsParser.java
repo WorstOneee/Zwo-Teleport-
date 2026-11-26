@@ -23,7 +23,7 @@ import java.util.function.Function;
 public final class SettingsParser {
 
     /** Caminhos cujo valor é um mapa livre. */
-    public static final Set<String> OPAQUE = Set.of("shortcuts.commands");
+    public static final Set<String> OPAQUE = Set.of("shortcuts.commands", "teleport.warmup.by-permission");
 
     /** Chaves aceitas pela versão 2.x como alternativa: antiga -> atual. */
     static final Map<String, String> LEGACY_ALIASES = Map.of(
@@ -74,7 +74,8 @@ public final class SettingsParser {
             new MovementTolerance(
                 decimal("teleport.warmup.max-horizontal-distance", 0.0D, 64.0D),
                 decimal("teleport.warmup.max-vertical-distance", 0.0D, 64.0D)),
-            bool("teleport.warmup.actionbar-countdown"));
+            bool("teleport.warmup.actionbar-countdown"),
+            permissionSeconds("teleport.warmup.by-permission"));
 
         Settings.Cooldown cooldown = new Settings.Cooldown(
             integer("teleport.cooldown.seconds", 0, 86_400),
@@ -308,6 +309,43 @@ public final class SettingsParser {
                 continue;
             }
             result.put(command, warp);
+        }
+        return result;
+    }
+
+    /** Mapa "permissão: segundos". Ordem preservada; valores fora de 0..3600 são erro. */
+    private Map<String, Integer> permissionSeconds(String path) {
+        Object value = raw(path);
+        Map<String, Integer> result = new LinkedHashMap<>();
+        if (value == null) {
+            return result;
+        }
+        if (!(value instanceof Map<?, ?> map)) {
+            errors.add(path + " deve ser um mapa 'permissão: segundos'.");
+            return result;
+        }
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String permission = String.valueOf(entry.getKey()).trim().toLowerCase(Locale.ROOT);
+            if (permission.isEmpty() || permission.contains(" ")) {
+                errors.add(path + " tem uma permissão inválida: '" + entry.getKey() + "'.");
+                continue;
+            }
+            Object raw = entry.getValue();
+            Long seconds = null;
+            if (raw instanceof Number number && number.doubleValue() == Math.rint(number.doubleValue())) {
+                seconds = number.longValue();
+            } else if (raw instanceof String text) {
+                try {
+                    seconds = Long.parseLong(text.trim());
+                } catch (NumberFormatException ignored) {
+                    seconds = null;
+                }
+            }
+            if (seconds == null || seconds < 0 || seconds > 3600) {
+                errors.add(path + "." + permission + " deve ser um número inteiro entre 0 e 3600 (atual: " + describe(raw) + ").");
+                continue;
+            }
+            result.put(permission, seconds.intValue());
         }
         return result;
     }

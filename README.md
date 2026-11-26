@@ -134,6 +134,11 @@ plugin loses that effect.
   cancels. Taking damage, entering combat, being teleported by another plugin/portal and leaving
   the server also cancel. When the warmup ends, everything is checked again (world, coordinates,
   combat, other plugins).
+- **Shorter warmup by permission (3.1.0):** `teleport.warmup.by-permission` maps a permission to
+  seconds (`serpens.vip.warmup: 2`). A player waits the lowest value among `seconds` and the
+  entries they have; an entry never makes the wait longer. Move, damage and combat still cancel,
+  the cooldown is unchanged, and `/tpa` uses the same rule (no second request is created). Empty
+  by default, so a 3.0.0 `config.yml` behaves exactly as before.
 - **Cooldown:** warps, `/spawn` and shortcuts check the cooldown when the command is used and
   record it **only when the teleport completes successfully**; cancelled or failed teleports do
   not consume it. `/tpa` and `/tpahere` check and record it when the request is **sent**, to

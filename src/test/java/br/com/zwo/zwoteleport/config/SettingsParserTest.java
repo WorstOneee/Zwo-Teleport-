@@ -110,4 +110,17 @@ public class SettingsParserTest {
         SettingsParser.Result result = SettingsParser.parse("storage:\n  type: MYSQL\n", DEFAULTS);
         assertFalse(result.valid());
     }
+    @Test
+    public void warmupByPermissionIsParsedAndValidated() {
+        SettingsParser.Result ok = SettingsParser.parse(
+            "teleport:\n  warmup:\n    by-permission:\n      Serpens.Vip.Warmup: 2\n", DEFAULTS);
+        assertTrue(ok.errors().toString(), ok.valid());
+        assertEquals(Integer.valueOf(2), ok.settings().warmup().byPermission().get("serpens.vip.warmup"));
+        assertTrue("sem a opção (config 3.0.0) o mapa fica vazio",
+            SettingsParser.parse("config-version: 3\n", DEFAULTS).settings().warmup().byPermission().isEmpty());
+        assertFalse(SettingsParser.parse(
+            "teleport:\n  warmup:\n    by-permission:\n      serpens.vip.warmup: -1\n", DEFAULTS).valid());
+        assertFalse(SettingsParser.parse(
+            "teleport:\n  warmup:\n    by-permission: 2\n", DEFAULTS).valid());
+    }
 }
