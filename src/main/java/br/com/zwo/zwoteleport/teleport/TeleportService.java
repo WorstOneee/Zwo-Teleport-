@@ -145,6 +145,7 @@ public final class TeleportService {
         if (warmupSeconds > 0) {
             pending.secondsLeft = warmupSeconds;
             notify(player, plan, "teleport.warmup", "seconds", String.valueOf(warmupSeconds));
+            warmupSound(player, plan);
             if (warmup.actionbarCountdown()) {
                 notify(player, plan, "teleport.warmup-countdown", "seconds", String.valueOf(warmupSeconds));
             }
@@ -634,6 +635,18 @@ public final class TeleportService {
     private static void requireMainThread() {
         if (!Bukkit.isPrimaryThread()) {
             throw new IllegalStateException("ZwoTeleport: teleportes devem ser iniciados na thread principal");
+        }
+    }
+
+    /** 3.1.1: som de flecha quando o warmup começa (só para quem recebe as mensagens do teleporte). */
+    private static void warmupSound(Player player, TeleportPlan plan) {
+        if (!plan.notifyPlayer()) {
+            return;
+        }
+        try {
+            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ARROW_SHOOT, 1.0f, 1.0f);
+        } catch (RuntimeException | LinkageError ignored) {
+            // jogador de teste ou som indisponível: o teleporte segue sem som
         }
     }
 }
