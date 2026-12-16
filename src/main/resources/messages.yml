@@ -82,6 +82,19 @@ tpa:
   blocked-world: "&cPedidos de teleporte não funcionam neste mundo."
   blocked-target-world: "&f{target}&c está em um mundo onde pedidos de teleporte não funcionam."
 
+home:
+  created: "&aHome &f{home}&a salva."
+  updated: "&aHome &f{home}&a atualizada para a sua posição."
+  deleted: "&aHome &f{home}&a apagada."
+  not-found: "&cVocê não tem a home &f{home}&c. Veja &f/homes&c."
+  none: "&cVocê ainda não tem homes. Use &f/sethome [nome]&c."
+  limit: "&cVocê já tem &f{max}&c homes, o seu limite. Apague uma com &f/delhome <nome>&c."
+  invalid-name: "&cNome de home inválido. Use letras, números, _ ou - (até 16)."
+  unavailable: "&cO mundo da home &f{home}&c não está disponível."
+  teleported: "&aTeleportado para a home &f{home}&a."
+  list: "&7Suas homes (&f{count}/{max}&7): &f{homes}"
+  list-empty: "&7Você ainda não tem homes (limite: &f{max}&7). Use &f/sethome [nome]&7."
+  list-separator: "&7, &f"
 warp:
   not-found: "&cWarp &f{warp}&c não encontrada."
   no-access: "&cVocê não tem acesso à warp &f{warp}&c."

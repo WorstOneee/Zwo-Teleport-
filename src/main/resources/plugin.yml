@@ -66,6 +66,26 @@ commands:
     description: Teleporta para a loja.
     usage: /loja
     permission: zwo.warp.use
+  home:
+    description: Vai para uma das suas homes.
+    usage: /home [nome]
+    aliases: [casa]
+    permission: zwo.home
+  sethome:
+    description: Salva uma home na sua posição.
+    usage: /sethome [nome]
+    aliases: [setcasa]
+    permission: zwo.home
+  delhome:
+    description: Apaga uma home.
+    usage: /delhome <nome>
+    aliases: [delcasa]
+    permission: zwo.home
+  homes:
+    description: Lista as suas homes.
+    usage: /homes
+    aliases: [casas]
+    permission: zwo.home
   zwotp:
     description: Administração do ZwoTeleport.
     usage: /zwotp <reload|info|combaton|combatoff>
@@ -95,6 +115,12 @@ permissions:
     default: true
   zwo.tpa.bypass.restrictions:
     description: Ignorar tpa.blocked-permissions e tpa.blocked-worlds.
+    default: op
+  zwo.home:
+    description: Usar /home, /sethome, /delhome e /homes. O limite vem de zwo.home.limit.<n> (padrão 1).
+    default: true
+  zwo.home.unlimited:
+    description: Homes sem limite.
     default: op
   zwo.warp.use:
     description: Usar warps públicas, /spawn e /loja.

@@ -5,6 +5,8 @@ import br.com.zwo.zwoteleport.command.AdminActions;
 import br.com.zwo.zwoteleport.command.AdminCommand;
 import br.com.zwo.zwoteleport.command.CommandTakeover;
 import br.com.zwo.zwoteleport.command.DelWarpCommand;
+import br.com.zwo.zwoteleport.command.HomeCommand;
+import br.com.zwo.zwoteleport.home.HomeService;
 import br.com.zwo.zwoteleport.command.SetWarpCommand;
 import br.com.zwo.zwoteleport.command.ShortcutCommand;
 import br.com.zwo.zwoteleport.command.SpawnCommand;
@@ -57,6 +59,7 @@ import java.util.logging.Level;
 
 public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions {
 
+    private HomeService homes;
     private String configTemplate;
     private String messagesTemplate;
     private Settings settings;
@@ -90,6 +93,7 @@ public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions 
         joinSpawn = new JoinSpawnService(this, teleports, warps, messages, this::settings);
         WarpTeleporter warpTeleporter = new WarpTeleporter(warps, teleports, messages, this::settings);
 
+        homes = new HomeService(data.resolve("homes.yml"), getLogger());
         registerCommands(warpTeleporter);
         register(new ConnectionListener(teleports, tpa, joinSpawn));
         register(new WarmupListener(teleports));
@@ -217,6 +221,10 @@ public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions 
         bind("spawn", new SpawnCommand(warps, warpTeleporter, teleports, messages, this::settings));
         bind("loja", new ShortcutCommand(warpTeleporter, messages, "loja"));
         bind("zwotp", new AdminCommand(this, messages));
+        bind("home", new HomeCommand(homes, teleports, messages, this::settings, HomeCommand.Mode.HOME));
+        bind("sethome", new HomeCommand(homes, teleports, messages, this::settings, HomeCommand.Mode.SET));
+        bind("delhome", new HomeCommand(homes, teleports, messages, this::settings, HomeCommand.Mode.DELETE));
+        bind("homes", new HomeCommand(homes, teleports, messages, this::settings, HomeCommand.Mode.LIST));
     }
 
     private void bind(String name, TabExecutor executor) {
