@@ -169,6 +169,10 @@ public final class TeleportService {
         }
         pending.secondsLeft--;
         if (pending.secondsLeft > 0) {
+            Player ticking = livePlayer(pending);
+            if (ticking != null) {
+                warmupSound(ticking, pending.plan); // 3.1.2: o som repete a cada segundo da espera
+            }
             if (settings.get().warmup().actionbarCountdown()) {
                 Player player = livePlayer(pending);
                 if (player != null) {
@@ -638,7 +642,7 @@ public final class TeleportService {
         }
     }
 
-    /** 3.1.1: som de flecha quando o warmup começa (só para quem recebe as mensagens do teleporte). */
+    /** 3.1.1/3.1.2: som de flecha no início e a cada segundo do warmup (só para quem recebe as mensagens do teleporte). */
     private static void warmupSound(Player player, TeleportPlan plan) {
         if (!plan.notifyPlayer()) {
             return;
