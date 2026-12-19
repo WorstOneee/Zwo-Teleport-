@@ -6,6 +6,10 @@ import br.com.zwo.zwoteleport.command.AdminCommand;
 import br.com.zwo.zwoteleport.command.CommandTakeover;
 import br.com.zwo.zwoteleport.command.DelWarpCommand;
 import br.com.zwo.zwoteleport.command.HomeCommand;
+import br.com.zwo.zwoteleport.command.LuggageCommand;
+import br.com.zwo.zwoteleport.luggage.CombatLogXHook;
+import br.com.zwo.zwoteleport.luggage.LuggageGuard;
+import br.com.zwo.zwoteleport.luggage.LuggageTransfer;
 import br.com.zwo.zwoteleport.home.HomeService;
 import br.com.zwo.zwoteleport.command.SetWarpCommand;
 import br.com.zwo.zwoteleport.command.ShortcutCommand;
@@ -105,6 +109,7 @@ public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions 
         register(new RestrictedWorldListener(this, warps, messages, this::settings));
         register(new ArrivalListener(this, warps, messages, this::settings));
         loadRestrictedWorlds();
+        registerLuggage();
         register(new ShortcutListener(warps, warpTeleporter, this::settings));
         register(new CommandVisibilityListener(this::settings));
 
@@ -228,6 +233,23 @@ public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions 
                 getLogger().severe("Não foi possível carregar o mundo " + name + ".");
             }
         }
+    }
+
+    /** The role is read at startup only: changing it needs a restart. */
+    private void registerLuggage() {
+        Settings.LuggageRole role = settings.luggage().role();
+        LuggageTransfer luggage = null;
+        if (role != Settings.LuggageRole.OFF) {
+            luggage = new LuggageTransfer(this, messages, this::settings,
+                player -> teleports.combat().isTagged(player, System.currentTimeMillis()) || CombatLogXHook.inCombat(player),
+                player -> warps.get(settings.joinSpawn().warp()).flatMap(warps::location)
+                    .ifPresent(player::teleportAsync));
+            register(new LuggageGuard(this, luggage, messages, this::settings));
+            getLogger().info("Bagagem entre servidores: " + role + ".");
+        }
+        LuggageCommand command = new LuggageCommand(luggage, messages, this::settings);
+        bind("zwoviajar", command);
+        bind("newera", command);
     }
 
     private void registerCommands(WarpTeleporter warpTeleporter) {

@@ -134,3 +134,14 @@ zwotp:
   combat-save-failed: "&cA alteração vale até o próximo reload, mas não foi gravada no config.yml: {reason}"
   info-header: "&8&m------&r &fZwoTeleport {version} &8&m------"
   info-line: "&7{key}: &f{value}"
+
+luggage:
+  unavailable: "&cAs caixas estão indisponíveis agora. Seus itens continuam com você."
+  pending: "&eAguarde: seus itens ainda estão sendo devolvidos."
+  not-now: "&cVocê não pode viajar agora."
+  cancelled: "&cViagem cancelada porque você levou dano. Seus itens estão voltando."
+  connect-failed: "&cNão foi possível conectar. Seus itens serão devolvidos."
+  arrived: "&aSeu inventário veio com você. Use &f/spawn &apara voltar ao New Era."
+  no-luggage: "&cSeu inventário não chegou. Entre de novo pelo portal no New Era."
+  full: "&cDeixe pelo menos &f{slots}&c espaços livres no inventário antes de abrir."
+  command-blocked: "&cEsse comando não funciona aqui. Use &f/spawn &cpara voltar."

@@ -8,9 +8,15 @@ folia-supported: false
 # Carregar antes destes plugins faz o ZwoTeleport ficar com os nomes simples (/tp, /warp, /spawn...).
 # Os comandos dos outros continuam acessíveis pelo namespace deles (ex.: /essentials:warp).
 loadbefore: [Essentials, EssentialsX, CMI, AdvancedTeleport, HuskHomes, UltimateTeleport, PlayerWarps]
-softdepend: [Multiverse-Core]
+softdepend: [Multiverse-Core, SerpensEventLink]
 
 commands:
+  zwoviajar:
+    description: Leva o jogador e o inventário para o servidor das caixas (console e portais).
+    usage: /zwoviajar <jogador>
+  newera:
+    description: Volta ao New Era com o inventário.
+    usage: /newera
   tp:
     description: Teleporte administrativo.
     usage: /tp <jogador|x> [alvo|y] [z] [yaw] [pitch]
@@ -92,6 +98,12 @@ commands:
     permission: zwo.zwotp.admin
 
 permissions:
+  zwo.luggage.bypass:
+    description: Muda de servidor sem levar o inventário e sem restrições (construtores). Ninguém tem por padrão.
+    default: false
+  zwo.luggage.send:
+    description: Usar /zwoviajar.
+    default: false
   zwo.admin:
     description: Administração completa do ZwoTeleport. Ignora cooldown, combate e restrições de /tpa.
     default: op

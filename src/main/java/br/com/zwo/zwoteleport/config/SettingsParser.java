@@ -166,11 +166,37 @@ public final class SettingsParser {
             stringList("arrival.permissions"),
             string("arrival.deny-server"));
 
+        Set<String> allowed = new LinkedHashSet<>();
+        for (String command : stringList("luggage.allowed-commands")) {
+            allowed.add(command.toLowerCase(Locale.ROOT));
+        }
+        Set<String> returning = new LinkedHashSet<>();
+        for (String command : stringList("luggage.return-commands")) {
+            returning.add(command.toLowerCase(Locale.ROOT));
+        }
+        Settings.Luggage luggage = new Settings.Luggage(
+            enumValue("luggage.role", SettingsParser::luggageRole, Settings.LuggageRole.OFF, "off, origin ou destination"),
+            string("luggage.server"),
+            string("luggage.return-server"),
+            integer("luggage.connect-timeout-seconds", 5, 30),
+            integer("luggage.min-free-slots", 0, 36),
+            allowed,
+            returning);
+
         if (!errors.isEmpty()) {
             return new Result(null, List.copyOf(errors), List.copyOf(warnings));
         }
-        Settings settings = new Settings(warmup, cooldown, combat, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature, restrictedWorlds, arrival);
+        Settings settings = new Settings(warmup, cooldown, combat, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature, restrictedWorlds, arrival, luggage);
         return new Result(settings, List.of(), List.copyOf(warnings));
+    }
+
+    private static Optional<Settings.LuggageRole> luggageRole(String text) {
+        for (Settings.LuggageRole role : Settings.LuggageRole.values()) {
+            if (role.name().equalsIgnoreCase(text.trim())) {
+                return Optional.of(role);
+            }
+        }
+        return Optional.empty();
     }
 
     private void reportUnknownKeys() {

@@ -123,4 +123,15 @@ public class SettingsParserTest {
         assertFalse(SettingsParser.parse(
             "teleport:\n  warmup:\n    by-permission: 2\n", DEFAULTS).valid());
     }
+
+    @Test
+    public void luggageIsOffByDefaultAndRejectsUnknownRole() {
+        Settings.Luggage defaults = SettingsParser.parse(DEFAULTS, DEFAULTS).settings().luggage();
+        assertEquals(Settings.LuggageRole.OFF, defaults.role());
+        assertEquals("survivalnewera", defaults.returnServer());
+        assertEquals(java.util.Set.of("spawn"), defaults.returnCommands());
+        assertEquals(Settings.LuggageRole.DESTINATION, SettingsParser.parse(
+            "luggage:\n  role: destination\n", DEFAULTS).settings().luggage().role());
+        assertFalse(SettingsParser.parse("luggage:\n  role: sideways\n", DEFAULTS).valid());
+    }
 }

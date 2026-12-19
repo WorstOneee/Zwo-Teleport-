@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "br.com.zwo"
-version = "3.2.0"
+version = "3.3.0"
 description = "Teleportes, TPA, warps e spawn na entrada para Paper"
 
 repositories {
@@ -15,6 +15,7 @@ val paperApi = "io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"
 
 dependencies {
     compileOnly(paperApi)
+    compileOnly(files("libs/SerpensEventLink-API-1.6.0.jar"))
     testImplementation(paperApi)
     testImplementation("junit:junit:4.13.2")
 }

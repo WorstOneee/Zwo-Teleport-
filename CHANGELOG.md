@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.3.0 - 2026-12-19
+
+### Added
+
+- `luggage`: the player's inventory travels to another server and back, on top of the
+  SerpensEventLink "bagagem" feature. Off by default.
+- `/zwoviajar <player>` (console and portals) on the sending server and `/newera` on the
+  receiving one.
+- While carrying luggage, players cannot drop, store, place or command items away.
+- No trip while fighting (CombatLogX or internal combat), just hurt, falling or burning; damage
+  during a trip cancels it and returns the items.
+- On the receiving server `/spawn` (`luggage.return-commands`) goes back with the inventory, and
+  players returning with luggage land on the spawn warp.
+
 ## 3.2.0 - 2026-12-19
 
 ### Added

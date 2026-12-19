@@ -25,13 +25,14 @@ public record Settings(
     Commands commands,
     boolean showSignature,
     RestrictedWorlds restrictedWorlds,
-    Arrival arrival
+    Arrival arrival,
+    Luggage luggage
 ) {
 
     public Settings withCombatEnabled(boolean enabled) {
         Combat updated = new Combat(enabled, combat.tagSeconds(), combat.blockWhileTagged(), combat.cancelWarmupOnCombat(),
             combat.tagAttacker(), combat.tagVictim());
-        return new Settings(warmup, cooldown, updated, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature, restrictedWorlds, arrival);
+        return new Settings(warmup, cooldown, updated, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature, restrictedWorlds, arrival, luggage);
     }
 
     /**
@@ -66,6 +67,18 @@ public record Settings(
 
         public boolean allows(Predicate<String> hasPermission) {
             return permissions.isEmpty() || permissions.stream().anyMatch(hasPermission);
+        }
+    }
+
+    public enum LuggageRole { OFF, ORIGIN, DESTINATION }
+
+    /** Inventory that travels with the player to another server (needs SerpensEventLink). */
+    public record Luggage(LuggageRole role, String server, String returnServer, int connectTimeoutSeconds,
+                          int minFreeSlots, Set<String> allowedCommands, Set<String> returnCommands) {
+
+        public Luggage {
+            allowedCommands = Set.copyOf(allowedCommands);
+            returnCommands = Set.copyOf(returnCommands);
         }
     }
 

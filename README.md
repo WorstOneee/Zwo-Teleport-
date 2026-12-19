@@ -181,6 +181,33 @@ is taken to that warp. The sending server grants it, e.g.
 `lp user <uuid> permission settemp zwo.arrival.spawn true 1m`, then connects the player.
 `arrival.permissions` and `arrival.deny-server` keep the whole server to certain players.
 
+## Travelling with the inventory
+
+Building needs `libs/SerpensEventLink-API-1.6.0.jar`, which is not in this repository.
+
+Requires SerpensEventLink on both servers, pointing at the same database. `luggage.role` is read at
+startup.
+
+| Server | EventLink `modo` | `luggage.role` |
+| --- | --- | --- |
+| Where players come from | `origem` | `origin` |
+| Where they go | `eventos`, with its own `'no'` name | `destination` |
+
+- Send players with `/zwoviajar <player>` instead of a proxy `connect`. The inventory is stored
+  first; if the connection fails it is returned.
+- On the destination, `/spawn` (`luggage.return-commands`) goes back to the origin server with the
+  inventory. Back on the origin, the player lands on the `join-spawn.warp` warp, even with
+  `join-spawn` disabled. Bypass holders keep the local `/spawn`.
+- On the destination, a player who arrives without luggage is sent back. Carriers are in adventure
+  mode, only `luggage.allowed-commands` work, and only virtual chest menus open.
+- On the origin, nobody leaves while fighting (CombatLogX or the internal combat timer), within 5s
+  of being hurt, falling or burning. Damage during the trip cancels it, returns the items and blocks
+  a new trip for 30s.
+- `zwo.luggage.bypass` (nobody has it by default) skips all of this, for builders.
+- The YAML key for the EventLink node name must be quoted (`'no': warpvip`): unquoted `no` is read
+  as `false` and the server silently takes the default name.
+- Ender chest, experience and health are not carried.
+
 ## Safe destination
 
 `safety.<type>` sets the policy per teleport type: `NONE` (exact position), `VERIFY` (refuse if

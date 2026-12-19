@@ -1,3 +1,6 @@
+# EventLink API jar is not published; see README.
+libs/
+
 .gradle/
 build/
 out/

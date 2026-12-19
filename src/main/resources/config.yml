@@ -155,3 +155,22 @@ restricted-worlds:
   fallback-warp: spawn
   # true = o ZwoTeleport carrega esses mundos ao ligar (só os que já têm pasta; nunca cria um novo).
   load: false
+
+# Inventário que viaja com o jogador para outro servidor (usa a bagagem do SerpensEventLink).
+luggage:
+  # off = desligado; origin = servidor de onde se sai (New Era); destination = servidor das caixas.
+  # Mudar o papel exige reiniciar o servidor.
+  role: 'off'
+  # origin: nome no proxy do servidor de destino.
+  server: warpvip
+  # destination: nome no proxy do servidor de origem.
+  return-server: survivalnewera
+  # Sem conectar (ou sem receber a bagagem) nesse tempo, desiste e devolve.
+  connect-timeout-seconds: 10
+  # destination: espaços livres exigidos para clicar em um bloco (abrir caixa).
+  min-free-slots: 5
+  # destination: nestes comandos o jogador volta ao servidor de origem com o inventário.
+  # Na chegada ele vai para a warp de join-spawn.warp (o spawn).
+  return-commands: [spawn]
+  # destination: únicos outros comandos que funcionam para quem está com bagagem.
+  allowed-commands: [newera, warp, warps, g, l, msg, tell, r, reply, tpa, tpaccept, tpdeny]
