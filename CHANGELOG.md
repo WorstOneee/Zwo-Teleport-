@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.2 - 2026-12-19
+
+### Fixed
+
+- `luggage.return-commands` (such as `/spawn`) did nothing on the destination server for players who
+  arrived without luggage, for example with `zwo.luggage.bypass`. They now always go back.
+
 ## 3.3.1 - 2026-12-19
 
 ### Fixed

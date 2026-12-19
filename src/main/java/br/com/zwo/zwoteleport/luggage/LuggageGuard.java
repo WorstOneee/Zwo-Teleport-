@@ -410,14 +410,15 @@ public final class LuggageGuard implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
-        if (!destination || !restricted(player)) {
+        if (!destination) {
             return;
         }
         String label = event.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        // The way back works for everyone, also for those who came without luggage (bypass, direct join).
         if (settings.get().luggage().returnCommands().contains(label)) {
             event.setCancelled(true);
             transfer.goBack(player);
-        } else if (!settings.get().luggage().allowedCommands().contains(label)) {
+        } else if (restricted(player) && !settings.get().luggage().allowedCommands().contains(label)) {
             event.setCancelled(true);
             messages.send(player, "luggage.command-blocked");
         }
