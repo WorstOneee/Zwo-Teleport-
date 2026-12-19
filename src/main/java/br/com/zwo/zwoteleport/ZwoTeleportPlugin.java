@@ -244,7 +244,9 @@ public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions 
                 player -> teleports.combat().isTagged(player, System.currentTimeMillis()) || CombatLogXHook.inCombat(player),
                 player -> warps.get(settings.joinSpawn().warp()).flatMap(warps::location)
                     .ifPresent(player::teleportAsync));
-            register(new LuggageGuard(this, luggage, messages, this::settings));
+            LuggageGuard guard = new LuggageGuard(this, luggage, messages, this::settings);
+            register(guard);
+            guard.guardCrates();
             getLogger().info("Bagagem entre servidores: " + role + ".");
         }
         LuggageCommand command = new LuggageCommand(luggage, messages, this::settings);

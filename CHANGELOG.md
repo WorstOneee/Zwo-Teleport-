@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.3.1 - 2026-12-19
+
+### Fixed
+
+- ExcellentCrates ignored the cancelled click and opened crates with fewer free slots than
+  `luggage.min-free-slots`, which could drop rewards where they cannot be picked up. The opening
+  itself is now refused.
+
 ## 3.3.0 - 2026-12-19
 
 ### Added

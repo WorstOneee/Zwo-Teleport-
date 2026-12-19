@@ -51,8 +51,13 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
+import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 
 /**
  * Keeps items from being duplicated or left behind while EventLink is involved.
@@ -68,6 +73,7 @@ public final class LuggageGuard implements Listener {
     private final Messages messages;
     private final Supplier<Settings> settings;
     private final boolean destination;
+    private final Map<UUID, Long> fullWarned = new HashMap<>();
 
     public LuggageGuard(Plugin plugin, LuggageTransfer transfer, Messages messages, Supplier<Settings> settings) {
         this.plugin = plugin;
@@ -191,7 +197,7 @@ public final class LuggageGuard implements Listener {
         if (destination && restricted(player) && event.getAction() == Action.RIGHT_CLICK_BLOCK && block != null
             && !harmless(block.getType()) && freeSlots(player) < settings.get().luggage().minFreeSlots()) {
             event.setCancelled(true);
-            messages.send(player, "luggage.full", "slots", String.valueOf(settings.get().luggage().minFreeSlots()));
+            warnFull(player);
         }
     }
 
@@ -212,6 +218,58 @@ public final class LuggageGuard implements Listener {
     private static boolean harmless(Material type) {
         return Tag.DOORS.isTagged(type) || Tag.TRAPDOORS.isTagged(type) || Tag.FENCE_GATES.isTagged(type)
             || Tag.BUTTONS.isTagged(type) || type == Material.LEVER;
+    }
+
+    /**
+     * ExcellentCrates opens a crate even when the click that asked for it was cancelled, so the
+     * free-slot rule has to be applied to its own event. An overflowing reward would be dropped on
+     * the ground, where nobody carrying luggage can pick it up.
+     */
+    public void guardCrates() {
+        org.bukkit.plugin.Plugin crates = plugin.getServer().getPluginManager().getPlugin("ExcellentCrates");
+        if (!destination || crates == null) {
+            return;
+        }
+        try {
+            Class<? extends Event> type = Class
+                .forName("su.nightexpress.excellentcrates.api.event.CrateOpenEvent", false, crates.getClass().getClassLoader())
+                .asSubclass(Event.class);
+            Method who = type.getMethod("getPlayer");
+            plugin.getServer().getPluginManager().registerEvent(type, this, EventPriority.HIGHEST, (listener, event) -> {
+                if (!type.isInstance(event)) {
+                    return;
+                }
+                try {
+                    onCrateOpen((Cancellable) event, (Player) who.invoke(event));
+                } catch (ReflectiveOperationException e) {
+                    ((Cancellable) event).setCancelled(true);
+                    plugin.getLogger().log(Level.SEVERE, "Caixa recusada: falha ao ler o evento do ExcellentCrates", e);
+                }
+            }, plugin);
+        } catch (ReflectiveOperationException e) {
+            plugin.getLogger().log(Level.SEVERE,
+                "ExcellentCrates incompatível: a regra de espaços livres NÃO vale para as caixas", e);
+        }
+    }
+
+    private void onCrateOpen(Cancellable event, Player player) {
+        boolean full = restricted(player) && freeSlots(player) < settings.get().luggage().minFreeSlots();
+        if (!waiting(player) && !full) {
+            return;
+        }
+        event.setCancelled(true);
+        if (full) {
+            warnFull(player);
+        }
+    }
+
+    /** A click and the opening it causes are refused together; say it once. */
+    private void warnFull(Player player) {
+        long now = System.currentTimeMillis();
+        Long last = fullWarned.put(player.getUniqueId(), now);
+        if (last == null || now - last > 1000L) {
+            messages.send(player, "luggage.full", "slots", String.valueOf(settings.get().luggage().minFreeSlots()));
+        }
     }
 
     private static int freeSlots(Player player) {
