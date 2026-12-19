@@ -7,6 +7,7 @@ import br.com.zwo.zwoteleport.message.Messages;
 import br.com.zwo.zwoteleport.teleport.Destination;
 import br.com.zwo.zwoteleport.teleport.TeleportPlan;
 import br.com.zwo.zwoteleport.teleport.TeleportService;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.Optional;
@@ -69,6 +70,41 @@ public final class WarpTeleporter {
             new String[] {"warp", warp.displayName()},
             true);
         return teleports.start(player, plan);
+    }
+
+    /**
+     * Envia o jogador na hora. A permissão da warp não é exigida (quem manda é a equipe ou o console),
+     * mas os mundos restritos continuam valendo.
+     */
+    public void send(CommandSender sender, Player target, String warpName) {
+        Optional<WarpPoint> found = warps.get(WarpNames.normalize(warpName));
+        if (found.isEmpty()) {
+            messages.send(sender, "warp.not-found", "warp", warpName);
+            return;
+        }
+        WarpPoint warp = found.get();
+        Settings config = settings.get();
+        TeleportPlan plan = new TeleportPlan(
+            TeleportCause.WARP,
+            Destination.ofWarp(warp, warp.displayName()),
+            null,
+            null,
+            false,
+            false,
+            false,
+            config.safety().modeFor(TeleportCause.WARP),
+            config.safety().respectWorldBorder(),
+            "warp.teleported",
+            new String[] {"warp", warp.displayName()},
+            true);
+        teleports.start(target, plan).thenAccept(result -> {
+            if (!result.completed()) {
+                String reasonKey = TeleportService.failureKey(result.reason());
+                String reason = reasonKey == null ? result.reason().name()
+                    : messages.plain(reasonKey, "warp", warp.displayName(), "player", target.getName());
+                messages.send(sender, "tp.failed-other", "player", target.getName(), "reason", reason);
+            }
+        });
     }
 
     public boolean canUse(Player player, WarpPoint warp) {

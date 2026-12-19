@@ -82,6 +82,7 @@ Velocity, which is not part of this version.
 | `/tpdeny [player]` (`/tpnegar`) | `zwo.tpa.respond` | Deny a request. |
 | `/tpacancel` (`/tpcancelar`) | `zwo.tpa` | Cancel the requests you sent. |
 | `/warp [name]` | `zwo.warp.use` | Go to a warp; without a name, list the available ones. |
+| `/warp <name> <player>` | `zwo.warp.admin` | Send a player to a warp at once (console too). |
 | `/warps` | `zwo.warp.use` | List the available warps. |
 | `/setwarp <name> [display name]` | `zwo.warp.admin` | Create or update a warp at your position. |
 | `/delwarp <name>` | `zwo.warp.admin` | Delete a warp. |
@@ -156,6 +157,29 @@ plugin loses that effect.
   could forge. Authentication stays with nLogin on the proxy; inventories and UUIDs are untouched.
 - Transfer plugins (Hub, Events) can query the API (`isTeleportBlockedByCombat`) to deny leaving
   while a player is in combat.
+
+## Restricted worlds
+
+`restricted-worlds` keeps a world (for example a VIP area) to players with one of the listed
+permissions. It is off while `worlds` is empty.
+
+```yaml
+restricted-worlds:
+  worlds: [warpvip]
+  permissions: [group.vip-cobra, group.admin]   # any one of them; OP always passes
+  fallback-warp: spawn                          # where a player without access is sent
+  load: true                                    # load these worlds on enable
+```
+
+It covers warps, homes, TPA, teleports made by other plugins and logging in inside the world.
+`load` only loads worlds whose folder already has a `level.dat`; it never creates one.
+
+## Arriving from another server
+
+With `arrival.enabled`, a player who joins holding the temporary permission `zwo.arrival.<warp>`
+is taken to that warp. The sending server grants it, e.g.
+`lp user <uuid> permission settemp zwo.arrival.spawn true 1m`, then connects the player.
+`arrival.permissions` and `arrival.deny-server` keep the whole server to certain players.
 
 ## Safe destination
 

@@ -134,3 +134,24 @@ storage:
 
 startup:
   show-signature: true
+
+# Para quem chega de outro servidor pela rede.
+arrival:
+  # true = quem entra com a permissão temporária zwo.arrival.<warp> vai direto para essa warp.
+  enabled: false
+  # Quem não tiver nenhuma delas é mandado embora. Lista vazia libera todos; OP passa sempre.
+  permissions: []
+  # Servidor do proxy para onde vai quem não tem acesso. Vazio = só avisa.
+  deny-server: ''
+
+# Mundos que só quem tem uma das permissões pode acessar (ex.: área VIP). Vale para qualquer
+# forma de chegar lá: warp, home, tpa, outro plugin ou ao entrar no servidor.
+restricted-worlds:
+  # Nomes dos mundos. Lista vazia desliga o recurso.
+  worlds: []
+  # Qualquer uma delas libera o acesso. group.<grupo> vem do LuckPerms; OP passa sempre.
+  permissions: []
+  # Warp para onde vai quem está em um desses mundos sem permissão.
+  fallback-warp: spawn
+  # true = o ZwoTeleport carrega esses mundos ao ligar (só os que já têm pasta; nunca cria um novo).
+  load: false

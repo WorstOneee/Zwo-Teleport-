@@ -33,6 +33,10 @@ public final class WarpCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!listOnly && args.length == 2) {
+            sendOther(sender, args[0], args[1]);
+            return true;
+        }
         Player player = CommandSupport.requirePlayer(sender, messages);
         if (player == null || !CommandSupport.require(player, Permissions.WARP_USE, messages)) {
             return true;
@@ -47,6 +51,15 @@ public final class WarpCommand implements TabExecutor {
         }
         teleporter.teleport(player, args[0]);
         return true;
+    }
+
+    /** /warp &lt;nome&gt; &lt;jogador&gt;: console e equipe enviam alguém, sem warmup, cooldown ou combate. */
+    private void sendOther(CommandSender sender, String warpName, String targetName) {
+        if (!CommandSupport.require(sender, Permissions.WARP_ADMIN, messages)) {
+            return;
+        }
+        CommandSupport.findPlayer(sender, targetName, messages, false)
+            .ifPresent(target -> teleporter.send(sender, target, warpName));
     }
 
     private void sendList(Player player) {

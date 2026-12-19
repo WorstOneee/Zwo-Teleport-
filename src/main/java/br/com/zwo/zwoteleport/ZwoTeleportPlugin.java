@@ -20,9 +20,11 @@ import br.com.zwo.zwoteleport.config.Settings;
 import br.com.zwo.zwoteleport.config.SettingsParser;
 import br.com.zwo.zwoteleport.config.YamlMigrator;
 import br.com.zwo.zwoteleport.config.YamlTree;
+import br.com.zwo.zwoteleport.listener.ArrivalListener;
 import br.com.zwo.zwoteleport.listener.CombatListener;
 import br.com.zwo.zwoteleport.listener.CommandVisibilityListener;
 import br.com.zwo.zwoteleport.listener.ConnectionListener;
+import br.com.zwo.zwoteleport.listener.RestrictedWorldListener;
 import br.com.zwo.zwoteleport.listener.ShortcutListener;
 import br.com.zwo.zwoteleport.listener.WarmupListener;
 import br.com.zwo.zwoteleport.message.MessageCatalog;
@@ -38,6 +40,7 @@ import br.com.zwo.zwoteleport.warp.WarpPoint;
 import br.com.zwo.zwoteleport.warp.WarpService;
 import br.com.zwo.zwoteleport.warp.WarpTeleporter;
 import org.bukkit.Bukkit;
+import org.bukkit.WorldCreator;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
@@ -47,6 +50,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.yaml.snakeyaml.error.YAMLException;
 
 import java.io.IOException;
+import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -98,6 +102,9 @@ public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions 
         register(new ConnectionListener(teleports, tpa, joinSpawn));
         register(new WarmupListener(teleports));
         register(new CombatListener(teleports));
+        register(new RestrictedWorldListener(this, warps, messages, this::settings));
+        register(new ArrivalListener(this, warps, messages, this::settings));
+        loadRestrictedWorlds();
         register(new ShortcutListener(warps, warpTeleporter, this::settings));
         register(new CommandVisibilityListener(this::settings));
 
@@ -203,6 +210,23 @@ public final class ZwoTeleportPlugin extends JavaPlugin implements AdminActions 
             return SettingsParser.parse(ConfigFiles.read(data.resolve(ConfigFiles.CONFIG)), configTemplate);
         } catch (IOException error) {
             return new SettingsParser.Result(null, List.of("config.yml não pôde ser lido: " + error.getMessage()), List.of());
+        }
+    }
+
+    /** Loads restricted worlds that exist on disk, for servers without a world manager plugin. */
+    private void loadRestrictedWorlds() {
+        if (!settings.restrictedWorlds().load()) {
+            return;
+        }
+        for (String name : settings.restrictedWorlds().worlds()) {
+            if (Bukkit.getWorld(name) != null) {
+                continue;
+            }
+            if (!new File(Bukkit.getWorldContainer(), name + File.separator + "level.dat").isFile()) {
+                getLogger().warning("Mundo restrito sem pasta, não carregado: " + name);
+            } else if (new WorldCreator(name).createWorld() == null) {
+                getLogger().severe("Não foi possível carregar o mundo " + name + ".");
+            }
         }
     }
 

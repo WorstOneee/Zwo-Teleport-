@@ -116,6 +116,12 @@ public final class TeleportService {
             notifyFailure(player, plan, invalid, resolved);
             return CompletableFuture.completedFuture(new TeleportResult(Status.FAILED, invalid, null));
         }
+        // Recusa antes do warmup; o RestrictedWorldListener cobre os demais caminhos.
+        if (!config.restrictedWorlds().allows(resolved.location().getWorld().getName(), player::hasPermission)) {
+            notify(player, plan, "restricted-world.denied");
+            return CompletableFuture.completedFuture(
+                new TeleportResult(Status.FAILED, Reason.RESTRICTED_DESTINATION, null));
+        }
 
         long teleportId = nextId++;
         ZwoPreTeleportEvent startEvent = new ZwoPreTeleportEvent(

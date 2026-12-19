@@ -155,10 +155,21 @@ public final class SettingsParser {
 
         boolean showSignature = bool("startup.show-signature");
 
+        Settings.RestrictedWorlds restrictedWorlds = new Settings.RestrictedWorlds(
+            new LinkedHashSet<>(stringList("restricted-worlds.worlds")),
+            stringList("restricted-worlds.permissions"),
+            WarpNames.normalize(string("restricted-worlds.fallback-warp")),
+            bool("restricted-worlds.load"));
+
+        Settings.Arrival arrival = new Settings.Arrival(
+            bool("arrival.enabled"),
+            stringList("arrival.permissions"),
+            string("arrival.deny-server"));
+
         if (!errors.isEmpty()) {
             return new Result(null, List.copyOf(errors), List.copyOf(warnings));
         }
-        Settings settings = new Settings(warmup, cooldown, combat, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature);
+        Settings settings = new Settings(warmup, cooldown, combat, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature, restrictedWorlds, arrival);
         return new Result(settings, List.of(), List.copyOf(warnings));
     }
 

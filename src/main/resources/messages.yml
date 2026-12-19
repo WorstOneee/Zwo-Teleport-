@@ -52,6 +52,9 @@ tp:
   invalid-coordinates: "&cCoordenadas inválidas."
   failed-other: "&cNão foi possível teleportar &f{player}&c: {reason}"
 
+restricted-world:
+  denied: "&cEsta área é exclusiva para VIPs."
+
 tpa:
   self-request: "&cVocê não pode enviar pedido para si mesmo."
   already-pending: "&cVocê já tem um pedido pendente para &f{target}&c."

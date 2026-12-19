@@ -8,6 +8,7 @@ import br.com.zwo.zwoteleport.teleport.MovementTolerance;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Configuração validada e imutável. Um reload só troca a instância quando a nova é válida.
@@ -22,13 +23,50 @@ public record Settings(
     JoinSpawn joinSpawn,
     Safety safety,
     Commands commands,
-    boolean showSignature
+    boolean showSignature,
+    RestrictedWorlds restrictedWorlds,
+    Arrival arrival
 ) {
 
     public Settings withCombatEnabled(boolean enabled) {
         Combat updated = new Combat(enabled, combat.tagSeconds(), combat.blockWhileTagged(), combat.cancelWarmupOnCombat(),
             combat.tagAttacker(), combat.tagVictim());
-        return new Settings(warmup, cooldown, updated, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature);
+        return new Settings(warmup, cooldown, updated, tpa, warps, shortcuts, joinSpawn, safety, commands, showSignature, restrictedWorlds, arrival);
+    }
+
+    /**
+     * Worlds only some players may be in (e.g. a VIP area).
+     *
+     * @param worlds       world names; empty turns the feature off
+     * @param permissions  any one of them grants access
+     * @param fallbackWarp warp a player without access is sent to
+     * @param load         load these worlds on enable when their folder exists and nothing else loaded them
+     */
+    public record RestrictedWorlds(Set<String> worlds, List<String> permissions, String fallbackWarp, boolean load) {
+
+        public RestrictedWorlds {
+            worlds = Set.copyOf(worlds);
+            permissions = List.copyOf(permissions);
+        }
+
+        public boolean allows(String world, Predicate<String> hasPermission) {
+            return !worlds.contains(world) || permissions.stream().anyMatch(hasPermission);
+        }
+    }
+
+    /**
+     * @param permissions any one of them lets a player stay on this server; empty lets everyone
+     * @param denyServer  proxy server a player without access is sent to; empty only warns
+     */
+    public record Arrival(boolean enabled, List<String> permissions, String denyServer) {
+
+        public Arrival {
+            permissions = List.copyOf(permissions);
+        }
+
+        public boolean allows(Predicate<String> hasPermission) {
+            return permissions.isEmpty() || permissions.stream().anyMatch(hasPermission);
+        }
     }
 
     public record Warmup(

@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.2.0 - 2026-12-19
+
+### Added
+
+- `restricted-worlds`: worlds that only players with one of the listed permissions may be in.
+  Teleports into them are refused before the warmup, teleports made by other plugins are
+  cancelled, and a player found inside without access (for example after a VIP expired) is sent
+  to `fallback-warp`. Off by default.
+- `/warp <name> <player>`: console and `zwo.warp.admin` send a player to a warp at once.
+- `arrival`: players coming from another server with a temporary `zwo.arrival.<warp>` permission are
+  taken to that warp; players without access can be sent back.
+- `restricted-worlds.load`: loads those worlds on enable when their folder already exists.
+
 ## 3.1.0 - 2026-11-25
 
 ### Added
