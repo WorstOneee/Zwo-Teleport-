@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "br.com.zwo"
-version = "3.3.2"
+version = "3.3.3"
 description = "Teleportes, TPA, warps e spawn na entrada para Paper"
 
 repositories {

@@ -173,4 +173,4 @@ luggage:
   # Na chegada ele vai para a warp de join-spawn.warp (o spawn).
   return-commands: [spawn]
   # destination: únicos outros comandos que funcionam para quem está com bagagem.
-  allowed-commands: [newera, warp, warps, g, l, msg, tell, r, reply, tpa, tpaccept, tpdeny]
+  allowed-commands: [newera, warp, warps, g, l, msg, tell, r, reply, tpa, tpaccept, tpdeny, tpahere, tpacancel, mb, misterybox]

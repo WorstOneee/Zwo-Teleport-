@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.3.3 - 2026-12-20
+
+### Fixed
+
+- Mistery Boxes could not be opened by right-clicking while carrying luggage: ZwoTeleport now loads
+  after MisteryBox, so the box claims the click before the travel guard denies item use.
+- `/mb`, `/misterybox`, `/tpahere` and `/tpacancel` were added to the default
+  `luggage.allowed-commands`.
+
 ## 3.3.2 - 2026-12-19
 
 ### Fixed

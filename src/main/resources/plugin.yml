@@ -8,7 +8,7 @@ folia-supported: false
 # Carregar antes destes plugins faz o ZwoTeleport ficar com os nomes simples (/tp, /warp, /spawn...).
 # Os comandos dos outros continuam acessíveis pelo namespace deles (ex.: /essentials:warp).
 loadbefore: [Essentials, EssentialsX, CMI, AdvancedTeleport, HuskHomes, UltimateTeleport, PlayerWarps]
-softdepend: [Multiverse-Core, SerpensEventLink, ExcellentCrates]
+softdepend: [Multiverse-Core, SerpensEventLink, ExcellentCrates, MisteryBox]
 
 commands:
   zwoviajar:
