@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.3.5 - 2026-12-20
+
+### Changed
+
+- On the destination server operators have no travel restrictions (game mode, blocks, containers,
+  items and commands) and can join directly without luggage. Carried items are still kept on death.
+
+## 3.3.4 - 2026-12-20
+
+### Changed
+
+- Operators can run any command while carrying luggage. `luggage.allowed-commands` now limits only
+  players without OP; inventory, container and item restrictions still apply to everyone.
+
 ## 3.3.3 - 2026-12-20
 
 ### Fixed

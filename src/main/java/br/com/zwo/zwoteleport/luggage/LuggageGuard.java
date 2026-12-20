@@ -84,7 +84,9 @@ public final class LuggageGuard implements Listener {
     }
 
     private boolean restricted(Player player) {
-        return destination ? transfer.isCarrying(player.getUniqueId()) : transfer.isHeld(player.getUniqueId());
+        // Operators work on the destination without limits, even while carrying.
+        return destination ? transfer.isCarrying(player.getUniqueId()) && !player.isOp()
+            : transfer.isHeld(player.getUniqueId());
     }
 
     private boolean waiting(Player player) {
@@ -119,7 +121,8 @@ public final class LuggageGuard implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDeath(PlayerDeathEvent event) {
         Player player = event.getPlayer();
-        if (!restricted(player)) {
+        // Carried items are never dropped on death, not even by operators.
+        if (!restricted(player) && !(destination && transfer.isCarrying(player.getUniqueId()))) {
             return;
         }
         event.setKeepInventory(true);

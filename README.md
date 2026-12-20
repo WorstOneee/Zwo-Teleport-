@@ -199,7 +199,8 @@ startup.
   inventory. Back on the origin, the player lands on the `join-spawn.warp` warp, even with
   `join-spawn` disabled. Bypass holders keep the local `/spawn`.
 - On the destination, a player who arrives without luggage is sent back. Carriers are in adventure
-  mode, only `luggage.allowed-commands` work, and only virtual chest menus open.
+  mode, only `luggage.allowed-commands` work, and only virtual chest menus open. Operators have none of these
+  limits and may also join without luggage.
 - On the origin, nobody leaves while fighting (CombatLogX or the internal combat timer), within 5s
   of being hurt, falling or burning. Damage during the trip cancels it, returns the items and blocks
   a new trip for 30s.

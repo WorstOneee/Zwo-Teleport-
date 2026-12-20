@@ -300,10 +300,17 @@ public final class LuggageTransfer {
             }
             if (error != null) {
                 plugin.getLogger().warning("Bagagem: " + player.getName() + " sem bagagem para receber: " + error.getMessage());
+                if (player.isOp()) {
+                    // Operators may join directly (/server) and stay without luggage.
+                    waiting.remove(id);
+                    return;
+                }
                 sendBack(player, "luggage.no-luggage");
                 return;
             }
-            player.setGameMode(GameMode.ADVENTURE);
+            if (!player.isOp()) {
+                player.setGameMode(GameMode.ADVENTURE);
+            }
             // Marks the transfer as in use: from now on what is in the inventory is what goes back.
             api.fighting(claim.transferId(), LUGGAGE_ID, player.getInventory().getContents())
                 .whenComplete((marked, failure) -> {
